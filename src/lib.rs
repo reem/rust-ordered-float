@@ -2000,7 +2000,8 @@ impl<T: Real + FloatCore> Real for NotNan<T> {
         NotNan(Real::trunc(self.0))
     }
     fn fract(self) -> Self {
-        NotNan(Real::fract(self.0))
+        // Panics if self is +/-infinity
+        NotNan::new(Real::fract(self.0)).expect("Fractional part resulted in NaN")
     }
     fn abs(self) -> Self {
         NotNan(Real::abs(self.0))
@@ -2015,7 +2016,8 @@ impl<T: Real + FloatCore> Real for NotNan<T> {
         Real::is_sign_negative(self.0)
     }
     fn mul_add(self, a: Self, b: Self) -> Self {
-        NotNan(self.0.mul_add(a.0, b.0))
+        // Panics if the result is NaN, e.g. infinity * 0 or infinity + -infinity
+        NotNan::new(self.0.mul_add(a.0, b.0)).expect("Multiply-add resulted in NaN")
     }
     fn recip(self) -> Self {
         NotNan(Real::recip(self.0))
