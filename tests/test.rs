@@ -959,6 +959,22 @@ fn test_atanh_fails_on_big() {
     Real::atanh(not_nan(10.0));
 }
 
+#[cfg(any(feature = "std", feature = "libm"))]
+#[test]
+#[should_panic]
+fn test_fract_fails_on_infinite() {
+    use num_traits::real::Real;
+    Real::fract(not_nan(f64::INFINITY));
+}
+
+#[cfg(any(feature = "std", feature = "libm"))]
+#[test]
+#[should_panic]
+fn test_mul_add_fails_on_nan() {
+    use num_traits::real::Real;
+    Real::mul_add(not_nan(f64::INFINITY), not_nan(0.0), not_nan(1.0));
+}
+
 #[cfg(feature = "arbitrary")]
 mod arbitrary_test {
     use super::{NotNan, OrderedFloat};
