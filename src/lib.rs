@@ -2875,7 +2875,10 @@ mod impl_rand {
                     B1: SampleBorrow<Self::X> + Sized,
                     B2: SampleBorrow<Self::X> + Sized,
                 {
-                    UniformSampler::new(low, high)
+                    UniformNotNan(UniformFloat::<$f>::new_inclusive(
+                        low.borrow().0,
+                        high.borrow().0,
+                    ))
                 }
                 fn sample<R: Rng + ?Sized>(&self, rng: &mut R) -> Self::X {
                     // UniformFloat.sample() will never return NaN.
@@ -2897,7 +2900,10 @@ mod impl_rand {
                     B1: SampleBorrow<Self::X> + Sized,
                     B2: SampleBorrow<Self::X> + Sized,
                 {
-                    UniformSampler::new(low, high)
+                    UniformOrdered(UniformFloat::<$f>::new_inclusive(
+                        low.borrow().0,
+                        high.borrow().0,
+                    ))
                 }
                 fn sample<R: Rng + ?Sized>(&self, rng: &mut R) -> Self::X {
                     OrderedFloat(self.0.sample(rng))
@@ -2943,6 +2949,23 @@ mod impl_rand {
         #[test]
         fn sampling_f64_does_not_panic() {
             sample_fuzz::<f64>();
+        }
+
+        #[test]
+        fn uniform_new_inclusive_equal_bounds() {
+            // `new_inclusive` allows equal bounds, unlike `new`: the
+            // sampler must yield that bound instead of panicking.
+            let mut rng = rand::thread_rng();
+            let not_nan = NotNan::new(1.0f64).unwrap();
+            assert_eq!(
+                Uniform::new_inclusive(not_nan, not_nan).sample(&mut rng),
+                not_nan
+            );
+            let ordered = OrderedFloat(1.0f32);
+            assert_eq!(
+                Uniform::new_inclusive(ordered, ordered).sample(&mut rng),
+                ordered
+            );
         }
 
         #[test]
