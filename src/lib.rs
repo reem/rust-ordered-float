@@ -1275,6 +1275,42 @@ impl<T: FloatCore> NotNan<T> {
     }
 }
 
+macro_rules! impl_not_nan_new_const {
+    ($($t:ty),*) => {$(
+        impl NotNan<$t> {
+            /// Create a `NotNan` value in a const context.
+            ///
+            /// Unlike [`NotNan::new`], which cannot be `const` because
+            /// `num_traits::FloatCore::is_nan` is not a const function,
+            /// this constructor is available for the primitive float
+            /// types and can be used to initialize constants. The type
+            /// parameter must be given explicitly, as in
+            /// `NotNan::<f32>::new_const(0.5)`, because there is a
+            /// separate constructor for each primitive float type.
+            ///
+            /// # Panics
+            ///
+            /// Panics if `val` is NaN. In a const context, this is a
+            /// compile-time error instead.
+            ///
+            /// # Examples
+            ///
+            /// ```
+            /// use ordered_float::NotNan;
+            ///
+            /// const HALF: NotNan<f32> = NotNan::<f32>::new_const(0.5);
+            /// assert_eq!(HALF.into_inner(), 0.5);
+            /// ```
+            #[inline]
+            pub const fn new_const(val: $t) -> Self {
+                assert!(!val.is_nan(), "NotNan::new_const called with NaN");
+                NotNan(val)
+            }
+        }
+    )*};
+}
+impl_not_nan_new_const!(f32, f64);
+
 impl<T> NotNan<T> {
     /// Get the value out.
     #[inline]
