@@ -1017,3 +1017,21 @@ mod arbitrary_test {
         assert_eq!(OrderedFloat::<f64>::size_hint(0), (8, Some(8)));
     }
 }
+
+#[test]
+fn test_not_nan_new_const() {
+    const HALF_F32: NotNan<f32> = NotNan::<f32>::new_const(0.5);
+    const HALF_F64: NotNan<f64> = NotNan::<f64>::new_const(0.5);
+    const NEG_INF: NotNan<f64> = NotNan::<f64>::new_const(f64::NEG_INFINITY);
+    assert_eq!(HALF_F32, NotNan::new(0.5f32).unwrap());
+    assert_eq!(HALF_F64, NotNan::new(0.5f64).unwrap());
+    assert_eq!(NEG_INF.into_inner(), f64::NEG_INFINITY);
+    // Also usable at runtime, where NaN panics instead of returning Err.
+    assert_eq!(NotNan::<f32>::new_const(-0.0).into_inner(), -0.0);
+}
+
+#[test]
+#[should_panic(expected = "NotNan::new_const called with NaN")]
+fn test_not_nan_new_const_nan_panics() {
+    let _ = NotNan::<f64>::new_const(f64::NAN);
+}
